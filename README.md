@@ -14,6 +14,14 @@ Elle marche sur tablette, téléphone et ordinateur, **avec ou sans connexion**.
 4. **Mise à jour** : augmenter `version` dans `config.js` et `CACHE` dans `sw.js`.
 5. Code des paramètres par défaut : **1234** (à changer dans ⚙️ → 💾 Données).
 
+## Nouveautés 1.6 : qui part avec la tournée ?
+
+Une fois la tournée validée, deux choix sur sa fiche (🧭 Livraison → la tournée) :
+- **📱 Livrer avec cet appareil (sans QR)** : l'employé la prend sur son téléphone synchronisé ; elle s'ouvre directement (carte, ordre, n° de bouquets, Waze/Maps).
+- **📲 Livrer avec un autre appareil (QR à flasher)** : pour un livreur extérieur ou un téléphone non synchronisé.
+La fiche note qui l'a prise, sur quel appareil et à quelle heure ; on peut la reprendre au dernier moment sur un autre téléphone. Les équipiers prévus la voient déjà sur leur accueil (« Ma tournée ») tant que personne ne l'a prise ; le premier qui part (« 🚀 On part ! » ou premier « Livré ») la prend. En binôme, ce que l'un marque « Livré » s'affiche aussi chez l'autre.
+Sécurité de la synchro : un appareil qui rejoint le groupe relève d'abord tout, pour ne pas écraser les réglages des autres.
+
 ## Nouveautés 1.5 : synchronisation automatique chiffrée
 
 ⚙️ → 🔄 Synchro. Les commandes, leur état, les tournées, les cartes fidélité, les abonnements, les comptes pros, les factures et les réglages passent d'un appareil à l'autre en quelques secondes (toutes les 5 s quand l'appli est ouverte).

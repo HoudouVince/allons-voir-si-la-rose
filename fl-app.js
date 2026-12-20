@@ -24,7 +24,7 @@ function render(){
   else if (v === 'subs') { setTop('🔁 Abonnements', Object.values(subs()).filter(s => s.actif).length + ' actif(s)', backBtn()); m.innerHTML = viewSubs(); }
   else if (v === 'tours') { setTop('🧭 Tournées', fday(UI.date), backBtn()); m.innerHTML = viewTours(); }
   else if (v === 'tour') { if (!ROOT.tours[UI.t?.id]) return go('tours'); UI.t = ROOT.tours[UI.t.id]; setTop(`Tournée ${UI.t.code}`, fday(UI.t.date), backBtn('tours', '← Tournées')); m.innerHTML = viewTour(); paintTourMap($('#map'), UI.t); }
-  else if (v === 'livreur') { setTop(`${modeIco(UI.lv.p.t.m)} Ma tournée ${UI.lv.p.t.c}`, UI.lv.p.sh.n, backBtn()); m.innerHTML = viewLivreur(); paintLivMap(); }
+  else if (v === 'livreur') { UI.lv = ROOT.livr?.[UI.lv.p.t.id] || UI.lv; setTop(`${modeIco(UI.lv.p.t.m)} Ma tournée ${UI.lv.p.t.c}`, UI.lv.p.sh.n, backBtn()); m.innerHTML = viewLivreur(); paintLivMap(); }
   else if (v === 'params') { if (!UI.admin) return go('home'); setTop('⚙️ Paramètres', SHOP().nom, backBtn()); m.innerHTML = viewParams();
     if (UI.ptab === 'donnees') { showPacket($('#qr-k'), configPacket(), 'K', { caption: 'QR de configuration' }); paintSnaps(); } }
   else if (v === 'install') { setTop('📲 Installer et partager', CFG.name, backBtn()); m.innerHTML = viewInstall(); }
@@ -44,7 +44,7 @@ function viewHome(){
       <div class="day-counts"><span style="--c:${ETATS.afaire.c}">📥 ${c('afaire')} reçue(s)</span><span style="--c:${ETATS.encours.c}">✂️ ${c('encours')} en confection</span><span style="--c:${ETATS.pret.c}">✅ ${c('pret')} prête(s)</span><span style="--c:${ETATS.route.c}">🚚 ${c('route')} en livraison</span><span style="--c:${ETATS.livre.c}">🎉 ${c('fin')} livrée(s)</span>${c('absent') ? `<span style="--c:${ETATS.absent.c}">🔔 ${c('absent')} à repasser</span>` : ''}</div>
       <small>📋 Toucher pour voir le tableau de suivi</small></button>
     ${ROOT.staff.length ? `<div class="filters" style="justify-content:center"><span class="muted">Je suis :</span>${ROOT.staff.map(s => `<button class="chip ${UI.me === s.id ? 'on' : ''}" data-action="setMe" data-v="${s.id}">${esc(s.nom)}</button>`).join('')}</div>` : ''}
-    ${lv.length ? `<div class="home-grid two">${lv.map(L => { const n = L.p.s.length, k = Object.values(L.st).filter(x => x.s).length;
+    ${lv.length ? `<div class="home-grid two">${lv.map(L => { const n = L.p.s.length, k = L.p.s.filter(a => lvSt(L, a[0]).s).length;
       return `<button class="home-btn send" data-action="openLiv" data-id="${L.p.t.id}"><span class="ico">${modeIco(L.p.t.m)}</span>Ma tournée ${esc(L.p.t.c)}<small>${fdayShort(L.p.t.d)} · ${k}/${n} livrés</small></button>`; }).join('')}</div>` : ''}
     <div class="home-grid six">
       <button class="home-btn h1" data-action="go" data-view="orders"><span class="ico">📝</span>1 · Commandes<small>prise de commande, confection</small></button>
@@ -283,17 +283,31 @@ const A = {
       <div id="qr-t"></div><div class="btn-row" style="justify-content:flex-end"><button class="btn" data-close>Fermer</button></div>`, true);
     m.querySelector('[data-close]').onclick = () => { closeModal(); render(); };
     await showPacket(m.querySelector('#qr-t'), tourPacket(t), 'T', { caption: `🚚 Tournée ${t.code} : à flasher par le livreur` });
+    t.take = { dev: 'QR', qr: 1, by: '', at: now() }; t.at = now();
     if (!t.sent) { t.sent = now(); t.at = now(); logEv('🚚 Tournée ' + t.code + ' partie · ' + teamNames(t), t.id); save(); }
   },
   unsend(){ delete UI.t.sent; UI.t.at = now(); rerender(); },
   printRoute(){ printDoc('route'); },
   printLabels(el){ printDoc(el.dataset.all ? 'labelsDay' : 'labels'); },
   /* livreur */
+  lvDepart(){ const t = ROOT.tours[UI.lv.p.t.id]; if (t) { t.sent = now(); t.at = now(); if (!t.take) t.take = { dev: DEVID, by: UI.me, at: now() }; logEv('🚚 Tournée ' + t.code + ' partie · ' + teamNames(t), t.id); } toast('🚀 Bonne tournée !'); rerender(); },
+  /* « Qui part avec la tournée ? » : cet appareil (sans QR) ou un autre appareil (QR) */
+  async takeHere(){
+    const t = UI.t; if (!t.ok) return toast('Validez d\'abord la tournée');
+    let me = UI.me;
+    if (!me && ROOT.staff.length) { const v = await formBox('📱 Qui livre avec cet appareil ?', [{ l: 'Je suis', opts: ROOT.staff.map(s => [s.id, s.nom]) }]); if (!v) return; me = UI.me = v[0]; localStorage.setItem(KEY + '_me', me); }
+    if (t.take && t.take.dev !== DEVID && !await confirmBox('Reprendre la tournée ici ?', `Elle était prise ${t.take.qr ? 'par QR sur un autre téléphone' : 'sur un autre appareil' + (t.take.by ? ' par ' + esc(staffName(t.take.by)) : '')}. Elle passera sur cet appareil.`, 'Reprendre ici')) return;
+    t.take = { dev: DEVID, by: me || '', at: now() };
+    if (me && !teamOf(t).includes(me)) { const n = +(vehicle(t.veh)?.equipe) || 1; t.team = [...teamOf(t), me].slice(-n); }
+    t.at = now(); logEv('📱 Tournée ' + t.code + ' prise sur cet appareil · ' + (staffName(me) || ''), t.id); flushSave();
+    syncMyTours(); go('livreur', { lv: ROOT.livr[t.id] });
+  },
   openLiv(el){ go('livreur', { lv: ROOT.livr[el.dataset.id] }); },
   lvSet(el){
     UI.lv.st[el.dataset.id] = { s: el.dataset.v, at: now() };
     /* si ce téléphone est synchronisé, la boutique voit tout de suite « Livrée » / « Absent » */
-    const o = ROOT.orders[el.dataset.id]; if (o && el.dataset.v) o.liv = { st: el.dataset.v, at: now() }; if (navigator.vibrate) navigator.vibrate(40); rerender();
+    const o = ROOT.orders[el.dataset.id]; if (o) o.liv = { st: el.dataset.v || '', at: now() };
+    const tt = ROOT.tours[UI.lv.p.t.id]; if (tt && el.dataset.v && !tt.sent) { tt.sent = now(); tt.at = now(); if (!tt.take) tt.take = { dev: DEVID, by: UI.me, at: now() }; } if (navigator.vibrate) navigator.vibrate(40); rerender();
     /* option : le GPS s'ouvre tout de suite vers l'arrêt suivant */
     if (el.dataset.v && localStorage.getItem(KEY + '_autogps') === '1') { const nx = lvStops(UI.lv).find(s => !UI.lv.st[s.id]?.s); if (nx) location.href = gpsUrl(nx, UI.lv.p.t.m); }
   },

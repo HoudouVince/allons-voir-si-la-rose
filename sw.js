@@ -1,7 +1,7 @@
 /* Service worker – Allons voir si la rose… – réseau d'abord, cache si hors-ligne.
    À CHAQUE MISE EN LIGNE : changer CACHE (et version dans config.js), sinon les appareils gardent l'ancienne version.
    Les fonds de carte déjà vus sont gardés en cache (carte utilisable sans réseau dans les quartiers déjà affichés). */
-const CACHE = 'fleuriste-rennes-k7p2-v1.5.0';
+const CACHE = 'fleuriste-rennes-k7p2-v1.6.0';
 const TILES = 'fleuriste-tuiles';
 const ASSETS = ['./', './index.html', './config.js', './styles.css', './fleuriste.css', './manifest.webmanifest',
   './fl-socle.js', './fl-donnees.js', './fl-clients.js', './fl-factures.js', './fl-sync.js', './lib/pdf-lib.min.js', './fl-routes.js', './fl-commandes.js', './fl-tournees.js', './fl-livreur.js', './fl-params.js', './fl-app.js',

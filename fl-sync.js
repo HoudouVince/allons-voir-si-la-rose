@@ -131,7 +131,7 @@ function applyRemote(k, p){
 /* l'écran se met à jour, sauf si quelqu'un est en train de remplir un formulaire */
 function refreshSynced(n){
   SYNC_ST.recv += n;
-  if ($('#modal-root').innerHTML || ['order', 'scan', 'livreur'].includes(UI.view) || document.activeElement?.matches?.('input,textarea')) { toast(`🔄 ${n} mise(s) à jour reçue(s)`); return; }
+  if ($('#modal-root').innerHTML || ['order', 'scan'].includes(UI.view) || document.activeElement?.matches?.('input,textarea')) { toast(`🔄 ${n} mise(s) à jour reçue(s)`); return; }
   if (UI.view === 'tour' && UI.t && !ROOT.tours[UI.t.id]) return go('tours');
   const y = window.scrollY; render(); window.scrollTo(0, y);
 }
@@ -141,7 +141,10 @@ function syncLoop(){ clearTimeout(pollT); if (!syncReady()) return syncBadge();
   syncPull().finally(() => { if (Object.keys(SS.pend).length) syncPush(); pollT = setTimeout(syncLoop, document.hidden ? 60000 : 5000); }); }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) syncLoop(); });
 window.addEventListener('online', () => syncLoop());
-async function syncStart(){ if (!syncReady()) return syncBadge(); await syncKeys(); syncAfterSave(); syncLoop(); }
+async function syncStart(){ if (!syncReady()) return syncBadge(); await syncKeys();
+  /* appareil qui rejoint le groupe : on relève d'abord tout, pour ne pas écraser les réglages des autres avec ceux d'un appareil neuf */
+  if (!SS.seq) { applying = true; try { await syncPull(); } finally { applying = false; } }
+  syncAfterSave(); syncLoop(); }
 
 /* ---------- Plusieurs onglets ouverts sur le même appareil ---------- */
 const bc = window.BroadcastChannel ? new BroadcastChannel(KEY) : null;

@@ -11,7 +11,7 @@ window.APP_CONFIG = {
   author: 'Vincent HOUDOU',
   color: '#1C4844',                 // vert canard de la devanture
   accent: '#C4623A',                // terracotta de la façade
-  version: '1.5.0',
+  version: '1.6.0',
 
   /* Boutique : coordonnées par défaut = centre de Rennes (à régler dans ⚙️ Paramètres) */
   /* Coordonnées approchées : relocalisées automatiquement au premier lancement avec connexion */
