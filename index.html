@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Allons voir si la rose… · commandes et tournées</title>
+<meta name="description" content="Prise de commande et tournées de livraison (vélo, voiture) – Allons voir si la rose…, fleuriste à Rennes">
+<meta name="theme-color" content="#1C4844">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="La Rose">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="lib/leaflet/leaflet.css">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="fleuriste.css">
+</head>
+<body>
+<header id="topbar">
+  <button class="tb-home" data-action="go" data-view="home" aria-label="Accueil"><img src="icons/icon-192.png" alt=""></button>
+  <div class="tb-title"><div id="tb-main"></div><div id="tb-sub"></div></div>
+  <div id="tb-right"></div>
+</header>
+<main id="main"></main>
+<div id="signature"></div>
+<div id="app-version"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="modal-root"></div>
+<div id="print"></div>
+
+<script src="config.js"></script>
+<script src="lib/qrcode.js"></script>
+<script src="lib/jsQR.js"></script>
+<script src="lib/zxing-reader.js"></script>
+<script src="lib/leaflet/leaflet.js"></script>
+<script src="fl-socle.js"></script>
+<script src="fl-donnees.js"></script>
+<script src="fl-routes.js"></script>
+<script src="fl-commandes.js"></script>
+<script src="fl-tournees.js"></script>
+<script src="fl-livreur.js"></script>
+<script src="fl-params.js"></script>
+<script src="fl-clients.js"></script>
+<script src="fl-factures.js"></script>
+<script src="fl-sync.js"></script>
+<script src="fl-app.js"></script>
+</body>
+</html>
